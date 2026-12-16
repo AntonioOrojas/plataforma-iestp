@@ -45,6 +45,8 @@ class Institute extends Model
 
     public function setting(string $key, mixed $default = null): mixed
     {
-        return ($this->settings ?? [])[$key] ?? self::DEFAULT_SETTINGS[$key] ?? $default;
+        $settings = is_array($this->settings) ? $this->settings : [];
+
+        return $settings[$key] ?? self::DEFAULT_SETTINGS[$key] ?? $default;
     }
 }

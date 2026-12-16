@@ -7,6 +7,9 @@ use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations;
 
+/**
+ * @property int $open_sections
+ */
 class AcademicPeriod extends Model
 {
     use BelongsToInstitute, Auditable;

@@ -7,6 +7,10 @@ use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations;
 
+/**
+ * @property float|null $best_grade
+ * @property string $state
+ */
 class DidacticUnit extends Model
 {
     use BelongsToInstitute, Auditable;

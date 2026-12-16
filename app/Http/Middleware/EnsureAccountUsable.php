@@ -15,7 +15,7 @@ class EnsureAccountUsable
         $user = $request->user();
         if ($user && ! $user->active) {
             if ($request->expectsJson()) {
-                $user->currentAccessToken()?->delete();
+                $user->currentAccessToken()?->delete(); // @phpstan-ignore nullsafe.neverNull (null en sesiones web)
 
                 return response()->json(['message' => 'Cuenta inactiva.'], 403);
             }

@@ -157,7 +157,7 @@ class Registry
                 'filters' => ['course_section_id'], 'order' => ['weekday', 'starts_at'],
                 'before_save' => [\App\Crud\Hooks::class, 'scheduleConflicts'],
                 'fields' => [
-                    'course_section_id' => ['Carga (UD/grupo)', 'model', 'required', ['model' => Models\CourseSection::class, 'label' => fn ($c) => $c->period?->code.' · '.$c->group?->program?->code.' '.RegistraService::romanOf($c->group?->semester ?? 0).$c->group?->section.' · '.$c->unit?->name]],
+                    'course_section_id' => ['Carga (UD/grupo)', 'model', 'required', ['model' => Models\CourseSection::class, 'label' => fn ($c) => $c->period?->code.' · '.$c->group?->program?->code.' '.RegistraService::romanOf($c->group->semester ?? 0).$c->group?->section.' · '.$c->unit?->name]],
                     'weekday' => ['Día', 'select', 'required|integer|between:1,7', ['options' => [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado', 7 => 'Domingo']]],
                     'starts_at' => ['Hora inicio', 'time', 'required|date_format:H:i'],
                     'ends_at' => ['Hora fin', 'time', 'required|date_format:H:i|after:starts_at'],

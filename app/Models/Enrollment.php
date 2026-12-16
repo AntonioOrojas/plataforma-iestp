@@ -7,6 +7,9 @@ use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations;
 
+/**
+ * @property \Illuminate\Support\Carbon $enrolled_on
+ */
 class Enrollment extends Model
 {
     use BelongsToInstitute, Auditable;

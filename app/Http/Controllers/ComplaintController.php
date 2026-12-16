@@ -39,7 +39,7 @@ class ComplaintController extends Controller
             'attachment' => 'nullable|file|max:10240|extensions:pdf,jpg,jpeg,png,docx,mp4',
             'privacy' => 'accepted',
         ]);
-        $instId = $request->user()?->institute_id ?? (int) $data['institute_id'];
+        $instId = $request->user()->institute_id ?? (int) $data['institute_id'];
         [$complaint, $token] = $this->tenant->runAs($instId, function () use ($data, $request, $codes, $files) {
             $token = $codes->token();
             $c = Complaint::create([

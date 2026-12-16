@@ -7,6 +7,13 @@ use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations;
 
+/**
+ * @property int $students
+ * @property int $activities_count
+ * @property int $resources
+ * @property int $views
+ * @property int|float|null $completion
+ */
 class CourseSection extends Model
 {
     use BelongsToInstitute, Auditable;

@@ -30,7 +30,7 @@ class EnrollmentController extends Controller
     public function index(Request $request)
     {
         $periods = AcademicPeriod::orderByDesc('code')->get();
-        $periodId = $request->integer('period') ?: $periods->firstWhere('status', 'abierto')?->id ?? $periods->first()?->id;
+        $periodId = $request->integer('period') ?: $periods->firstWhere('status', 'abierto')->id ?? $periods->first()?->id;
         $groups = EnrollmentGroup::with('program')->withCount(['enrollments' => fn ($q) => $q->where('status', 'matriculado')])
             ->where('academic_period_id', $periodId)->orderBy('program_id')->orderBy('semester')->get();
         $rows = Enrollment::with(['student.program', 'group'])->where('academic_period_id', $periodId)

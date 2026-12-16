@@ -19,6 +19,7 @@ class ResolveTenant
     public function handle(Request $request, Closure $next): Response
     {
         // Sesión web o token Bearer (Sanctum). Se resuelve aquí porque este middleware corre antes del binding.
+        /** @var \App\Models\User|null $user */
         $user = $request->user() ?? ($request->bearerToken() ? auth('sanctum')->user() : null);
         if (! $user) {
             return $next($request);

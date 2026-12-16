@@ -113,11 +113,11 @@ class CrudController extends Controller
                 $rr[] = $exists;
             }
             if (! empty($extra['unique'])) {
-                $u = Rule::unique($table, $name)->ignore($item->id);
+                $u = Rule::unique($table, $name)->ignore($item->getKey());
                 $rr[] = $scoped ? $u->where('institute_id', $this->tenant->id()) : $u;
             }
             if (! empty($extra['unique_global'])) {
-                $rr[] = Rule::unique($table, $name)->ignore($item->id);
+                $rr[] = Rule::unique($table, $name)->ignore($item->getKey());
             }
             if (! empty($extra['unique_users_via'])) {
                 $rr[] = Rule::unique('users', 'email')->ignore($item->{$extra['unique_users_via']});

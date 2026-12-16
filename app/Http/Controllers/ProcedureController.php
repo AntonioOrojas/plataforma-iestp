@@ -38,7 +38,7 @@ class ProcedureController extends Controller
             'attachment' => 'nullable|file|max:10240|extensions:pdf,jpg,jpeg,png,docx',
             'privacy' => 'accepted',
         ]);
-        $instId = $u?->institute_id ?? (int) $data['institute_id'];
+        $instId = $u->institute_id ?? (int) $data['institute_id'];
         [$p, $token] = $this->tenant->runAs($instId, function () use ($data, $u, $codes, $files, $request) {
             $token = $codes->token();
             $p = ProcedureRequest::create(collect($data)->except(['institute_id', 'attachment', 'privacy'])->all() + [

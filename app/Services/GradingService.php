@@ -28,7 +28,7 @@ class GradingService
     }
 
     /**
-     * @param  array<int, array<int, numeric|null>>  $scores  [enrollment_unit_id => [indicator_id => score]]
+     * @param  array<int, array<int, numeric|string|null>>  $scores  [enrollment_unit_id => [indicator_id => score]]
      */
     public function saveScores(CourseSection $section, array $scores, int $userId): void
     {

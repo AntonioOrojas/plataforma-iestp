@@ -14,6 +14,7 @@ class AuthEventSubscriber
     public function onLogin(Login $event): void
     {
         $req = request();
+        /** @var \App\Models\User|null $user */
         $user = $event->user;
         $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $req->ip(), 'failed_logins' => 0, 'locked_until' => null])->saveQuietly();
         LoginEvent::create([
@@ -37,6 +38,7 @@ class AuthEventSubscriber
     public function onFailed(Failed $event): void
     {
         $req = request();
+        /** @var \App\Models\User|null $user */
         $user = $event->user;
         if ($user) {
             $fails = $user->failed_logins + 1;

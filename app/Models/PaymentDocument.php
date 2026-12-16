@@ -7,6 +7,10 @@ use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations;
 
+/**
+ * @property \Illuminate\Support\Carbon $issued_on
+ * @property \Illuminate\Support\Carbon|null $voided_at
+ */
 class PaymentDocument extends Model
 {
     use BelongsToInstitute, Auditable;

@@ -34,7 +34,7 @@ class TreasuryController extends Controller
             ->withSum(['debts as overdue' => fn ($q) => $q->whereIn('status', ['pendiente', 'parcial'])->where('due_on', '<', today())], 'balance')
             ->orderByDesc('overdue')->limit(15)->get();
 
-        return view('treasury.index', ['docs' => $docs, 'debtors' => $debtors, 'concepts' => PaymentConcept::where('active', true)->orderBy('name')->get(), 'notFound' => $request->q && ! $student]);
+        return view('treasury.index', ['docs' => $docs, 'debtors' => $debtors, 'concepts' => PaymentConcept::where('active', true)->orderBy('name')->get(), 'notFound' => (bool) $request->q]);
     }
 
     public function student(Student $student)
@@ -102,7 +102,7 @@ class TreasuryController extends Controller
         $byMethod = (clone $docs)->where('status', 'emitido')->selectRaw('payment_method, SUM(total) total')->groupBy('payment_method')->pluck('total', 'payment_method');
         $list = (clone $docs)->with('issuer')->orderBy('series')->orderBy('number')->get();
         if ($request->query('export') === 'xlsx') {
-            $rows = $list->map(fn ($d) => [$d->issued_on->format('d/m/Y'), $d->series.'-'.str_pad($d->number, 6, '0', STR_PAD_LEFT), $d->payer_document, $d->payer_name, $d->payment_method, (float) $d->total, $d->status, $d->void_reason, $d->issuer->name]);
+            $rows = $list->map(fn ($d) => [$d->issued_on->format('d/m/Y'), $d->series.'-'.str_pad((string) $d->number, 6, '0', STR_PAD_LEFT), $d->payer_document, $d->payer_name, $d->payment_method, (float) $d->total, $d->status, $d->void_reason, $d->issuer->name]);
 
             return $xls->download($xls->sheet('CAJA', ['FECHA', 'DOCUMENTO', 'DOC. PAGADOR', 'PAGADOR', 'MEDIO', 'TOTAL', 'ESTADO', 'MOTIVO ANULACION', 'CAJERO'], $rows->all()), "caja-{$from->format('Ymd')}-{$to->format('Ymd')}.xlsx");
         }

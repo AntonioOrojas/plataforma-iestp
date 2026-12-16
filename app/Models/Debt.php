@@ -7,6 +7,9 @@ use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations;
 
+/**
+ * @property \Illuminate\Support\Carbon|null $due_on
+ */
 class Debt extends Model
 {
     use BelongsToInstitute, Auditable;

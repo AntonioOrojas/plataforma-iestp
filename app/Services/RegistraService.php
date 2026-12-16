@@ -31,7 +31,7 @@ class RegistraService
         return trim(preg_replace('/\s+/', ' ', strtoupper(Str::ascii(str_replace(['_', '.'], ' ', $h)))));
     }
 
-    /** @return array<int, array<string, string|null>> */
+    /** @return list<array<string, mixed>> */
     public function readRows(string $path, string $columnsKey = 'import_columns', int $minColumns = 3): array
     {
         $sheet = IOFactory::load($path)->getActiveSheet()->toArray(null, true, false, false);
@@ -104,7 +104,7 @@ class RegistraService
 
                     continue;
                 }
-                $planId = $student?->study_plan_id ?? $program->studyPlans()->where('active', true)->orderByDesc('year')->value('id');
+                $planId = $student->study_plan_id ?? $program->studyPlans()->where('active', true)->orderByDesc('year')->value('id');
                 if (! $planId) {
                     $res['errors'][] = "Fila $line: el programa {$program->code} no tiene plan de estudios vigente.";
 

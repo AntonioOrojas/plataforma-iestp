@@ -31,8 +31,8 @@ class DashboardController extends Controller
         $stats = [
             'Estudiantes activos' => Student::where('status', 'activo')->count(),
             'Docentes activos' => Teacher::where('active', true)->count(),
-            'Matriculados '.($period?->code ?? '') => $period ? Enrollment::where('academic_period_id', $period->id)->where('status', 'matriculado')->count() : 0,
-            'Postulantes '.($period?->code ?? '') => $period ? Admission::where('academic_period_id', $period->id)->count() : 0,
+            'Matriculados '.($period->code ?? '') => $period ? Enrollment::where('academic_period_id', $period->id)->where('status', 'matriculado')->count() : 0,
+            'Postulantes '.($period->code ?? '') => $period ? Admission::where('academic_period_id', $period->id)->count() : 0,
         ];
         if ($u->hasPermission('tesoreria.reportes')) {
             $stats['Recaudado hoy (S/)'] = number_format((float) PaymentDocument::where('status', 'emitido')->whereDate('issued_on', today())->sum('total'), 2);

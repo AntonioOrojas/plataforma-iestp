@@ -7,6 +7,10 @@ use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations;
 
+/**
+ * @property \Illuminate\Support\Carbon|null $opens_at
+ * @property \Illuminate\Support\Carbon|null $closes_at
+ */
 class VcActivity extends Model
 {
     use BelongsToInstitute, Auditable;

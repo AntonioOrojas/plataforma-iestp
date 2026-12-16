@@ -7,6 +7,15 @@ use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations;
 
+/**
+ * @property int $absences
+ * @property int $faltas
+ * @property float|null $cr
+ * @property float|null $pts
+ * @property float|null $best
+ * @property int|null $ok
+ * @property int|null $en_curso
+ */
 class EnrollmentUnit extends Model
 {
     use BelongsToInstitute, Auditable;

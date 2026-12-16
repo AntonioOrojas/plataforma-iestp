@@ -52,8 +52,8 @@ class TreasuryService
             $total = 0;
             $doc = PaymentDocument::create([
                 'type' => $data['type'] ?? 'recibo', 'series' => $series, 'number' => $number,
-                'student_id' => $student?->id, 'payer_name' => $student?->full_name ?? $data['payer_name'],
-                'payer_document' => $student?->dni ?? ($data['payer_document'] ?? null), 'issued_on' => now()->toDateString(),
+                'student_id' => $student?->id, 'payer_name' => $student->full_name ?? $data['payer_name'],
+                'payer_document' => $student->dni ?? ($data['payer_document'] ?? null), 'issued_on' => now()->toDateString(),
                 'total' => 0, 'payment_method' => $data['payment_method'] ?? 'efectivo',
                 'operation_number' => $data['operation_number'] ?? null, 'issued_by' => $userId,
             ]);
@@ -75,7 +75,7 @@ class TreasuryService
                 }
                 $doc->items()->create([
                     'payment_concept_id' => $it['payment_concept_id'], 'debt_id' => $it['debt_id'] ?? null,
-                    'description' => ! empty($it['debt_id']) ? $it['description'] : (\App\Models\PaymentConcept::find($it['payment_concept_id'])?->name ?? $it['description']), 'quantity' => $it['quantity'] ?? 1, 'amount' => $amount,
+                    'description' => ! empty($it['debt_id']) ? $it['description'] : (\App\Models\PaymentConcept::find($it['payment_concept_id'])->name ?? $it['description']), 'quantity' => $it['quantity'] ?? 1, 'amount' => $amount,
                 ]);
                 $total += $amount * ($it['quantity'] ?? 1);
             }

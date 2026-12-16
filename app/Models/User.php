@@ -10,6 +10,10 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * @property \Illuminate\Support\Carbon|null $locked_until
+ * @property \Illuminate\Support\Carbon|null $last_login_at
+ */
 class User extends Authenticatable
 {
     use Auditable, HasApiTokens, HasFactory, Notifiable;

@@ -6,6 +6,10 @@ use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations;
 
+/**
+ * @property \Illuminate\Support\Carbon $starts_on
+ * @property \Illuminate\Support\Carbon|null $ends_on
+ */
 class CalendarEvent extends Model
 {
     use BelongsToInstitute;

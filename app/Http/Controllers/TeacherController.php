@@ -30,7 +30,7 @@ class TeacherController extends Controller
     public function index(Request $request)
     {
         $teacher = $request->user()->teacher;
-        abort_unless($teacher, 403, 'Su usuario no está vinculado a un docente.');
+        abort_unless($teacher !== null, 403, 'Su usuario no está vinculado a un docente.');
         $sections = CourseSection::with(['period', 'group.program', 'unit', 'schedules'])->withCount(['enrollmentUnits' => fn ($q) => $q->where('status', 'matriculado')])
             ->where('teacher_id', $teacher->id)->get()->sortByDesc(fn ($c) => $c->period->code)->groupBy(fn ($c) => $c->period->code);
 
