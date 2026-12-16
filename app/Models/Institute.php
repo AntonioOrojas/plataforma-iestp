@@ -6,6 +6,9 @@ use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations;
 
+/**
+ * @property array<string, mixed>|null $settings
+ */
 class Institute extends Model
 {
     use Auditable;
