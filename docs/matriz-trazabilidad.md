@@ -67,7 +67,7 @@ Estado: **✅ implementado y probado** · **🟡 implementado, requiere validaci
 | 5.13 / 5.17 Backups diarios | ✅ | `scripts/backup.sh` en cron 02:15 |
 | 5.17 Control de accesos, tiempo de actividad, trazabilidad | ✅ | Auditoría (accesos + acciones) | `test_actions_are_audited`, `test_successful_login…` |
 | 5.17 Altas/bajas/modificaciones de perfiles y credenciales | ✅ | Usuarios, Roles, restablecimiento de contraseña |
-| 5.17 Detección activa de vulnerabilidades | ✅ | `.github/workflows/ci.yml` (semanal + cada cambio), `scripts/vuln-scan.sh` (cron semanal con correo) |
+| 5.17 Detección activa de vulnerabilidades y fallos de calidad | ✅ | `.github/workflows/ci.yml` en cada cambio y semanal: composer audit, Larastan nivel 5, OWASP ZAP baseline, pruebas; `scripts/vuln-scan.sh` (cron semanal en el servidor, con correo) |
 | 5.17 Evitar fuga de información de la biblioteca virtual | ✅ | Niveles de acceso por rol, enlaces servidos vía redirección autenticada con registro de consulta, archivos privados no indexables (`X-Robots-Tag`) |
 
 ## Pendientes que dependen de la entidad

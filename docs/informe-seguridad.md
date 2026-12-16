@@ -5,7 +5,7 @@
 | Sistema | Plataforma Virtual IESTP v1.0 (web + API + app móvil) |
 | Entorno evaluado | Desarrollo/integración (PHP 8.3, MariaDB 10.11), 16/12/2026 |
 | Metodología | OWASP ASVS 4.0 nivel 2 (referencia), OWASP Top 10 2021, pruebas automatizadas reproducibles + inspección de código y configuración |
-| Herramientas | PHPUnit (49 pruebas, 411 aserciones), `scripts/security-check.sh` (caja negra, curl), `composer audit`, `flutter analyze/test` |
+| Herramientas | PHPUnit (50 pruebas, 610 aserciones), `scripts/security-check.sh` (caja negra, curl), **OWASP ZAP baseline** (escaneo dinámico), **Larastan/PHPStan nivel 5** (análisis estático), `composer audit`, `flutter analyze/test` — todos automatizados en `.github/workflows/ci.yml` |
 
 > **Alcance y limitación**: este informe evidencia los controles implementados y su verificación automatizada. El TDR exige pruebas sobre la plataforma en operación: las secciones marcadas *[repetir en producción]* deben ejecutarse sobre el VPS final (con dominio y certificado reales) antes de la conformidad, y se recomienda que un tercero independiente valide el pentest. Todas las pruebas son reproducibles con los scripts incluidos.
 
@@ -19,6 +19,8 @@
 | Exposición de datos sensibles | Conforme | 0 |
 | Phishing | Controles técnicos implementados; simulación pendiente de autorización | Ver §4 |
 | Dependencias con CVE conocidos | `composer audit`: sin avisos | 0 |
+| Escaneo dinámico OWASP ZAP | 0 FAIL · 61 reglas PASS · 0 alertas de riesgo Medio/Alto | 0 (ver §2.8) |
+| Análisis estático (calidad de código) | Larastan nivel 5: 0 errores (207 iniciales corregidos) | 0 |
 
 ## 2. Pruebas de penetración
 ### 2.1 Inyección SQL
@@ -27,7 +29,7 @@
 - **Resultado**: ✅ Sin hallazgos.
 
 ### 2.2 Cross-Site Scripting
-- **Control**: salida escapada por defecto (Blade `{{ }}`); los 3 usos de `{!! !!}` en vistas son HTML estático o texto previamente escapado con `e()`. **Content-Security-Policy** `script-src 'self'` sin `unsafe-inline` (todo JS en `public/js/app.js`), lo que bloquea XSS almacenado/reflejado aun si existiera un fallo de escape. Contenido de foros/actividades se muestra como texto.
+- **Control**: salida escapada por defecto (Blade `{{ }}`); los 3 usos de `{!! !!}` en vistas son HTML estático o texto previamente escapado con `e()`. **Content-Security-Policy** `script-src 'self'; style-src 'self'` sin `unsafe-inline` ni `unsafe-eval` (todo JS en `public/js/app.js`; sin atributos `style=`/`on*=` en vistas, verificado por `test_views_have_no_inline_styles_or_scripts`), lo que bloquea XSS almacenado/reflejado aun si existiera un fallo de escape. Contenido de foros/actividades se muestra como texto.
 - **Pruebas**: `test_xss_payload_is_escaped` (payload `<script>`, `onerror=` en nombres, foros, denuncias): se renderiza escapado.
 - **Resultado**: ✅ Sin hallazgos.
 
@@ -57,7 +59,7 @@ Resultado `scripts/security-check.sh` en integración (30 PASS · 0 FAIL · 2 WA
 [PASS] /.env /.git/config /composer.json /composer.lock /storage/logs/laravel.log /vendor/* no accesibles
 [PASS] Páginas de error sin traza ni detalles internos (APP_DEBUG=false)
 [WARN] Sin HTTPS en el entorno de integración → verificación TLS/HSTS aplica en producción
-[WARN] X-Powered-By expuesto por el servidor de desarrollo → resuelto con expose_php=Off y fastcgi_hide_header (deploy/)
+[WARN] X-Powered-By expuesto por el servidor de desarrollo → resuelto: la aplicación elimina la cabecera (header_remove) además de expose_php=Off y fastcgi_hide_header (deploy/)
 ```
 Configuración de producción entregada: TLS 1.2/1.3 únicamente, HSTS, `server_tokens off`, solo `index.php` ejecutable, bloqueo de archivos ocultos y de respaldo, MariaDB escuchando solo en `127.0.0.1` con `local_infile=0`, funciones peligrosas de PHP deshabilitadas, `allow_url_fopen=Off`, firewall UFW (22/80/443), fail2ban, parches automáticos.
 
@@ -69,9 +71,26 @@ Configuración de producción entregada: TLS 1.2/1.3 únicamente, HSTS, `server_
 - Repositorio institucional: acceso por nivel, consultas registradas, cabecera `X-Robots-Tag: noindex` para evitar indexación (`test_repository_access_level_and_query_log`).
 - **Resultado**: ✅ Sin hallazgos.
 
-### 2.7 Informe de codificación de las pruebas
+### 2.8 Escaneo dinámico OWASP ZAP (baseline)
+Ejecutado en CI en cada cambio contra la aplicación levantada con `APP_DEBUG=false` (spider + reglas pasivas, 68 reglas). El job falla ante cualquier alerta de riesgo Medio o Alto. Reporte HTML/JSON como artefacto `zap-report` (retención 90 días).
+
+| Iteración | Medio/Alto | Hallazgos corregidos |
+|---|---|---|
+| 1 | 2 | CSP `style-src 'unsafe-inline'` (22 estilos inline migrados a clases/CSSOM); cabecera `X-Powered-By` y alerta derivada "PHP Version with Known Vulnerabilities" (eliminada con `header_remove`); cookie `XSRF-TOKEN` sin HttpOnly (desactivada: CSRF por token de formulario) |
+| 2–3 | **0** | Se agrega `Cross-Origin-Resource-Policy: same-origin` en respuestas de la aplicación |
+
+Alertas de riesgo Bajo/Informativo aceptadas, con justificación:
+- *X-Content-Type-Options / Permissions-Policy / Cross-Origin-Resource-Policy en estáticos*: el servidor de desarrollo de PHP no aplica middleware a archivos estáticos; en producción Nginx las agrega (`deploy/nginx-iestp.conf`).
+- *Cross-Origin-Embedder-Policy*: `require-corp` impediría incrustar videos de YouTube/Vimeo en el aula virtual; se compensa con CSP `frame-src` restringido y COOP/CORP same-origin.
+- *Big Redirect Detected*: cuerpo HTML estándar de redirección 302 de Laravel; no contiene datos sensibles.
+- *Authentication/Session Management Identified, Non-Storable Content*: informativas (identifican el login y las cookies de sesión; páginas autenticadas no cacheables por diseño).
+
+### 2.9 Análisis estático del código (TDR 5.17: fallos de calidad del software)
+Larastan (PHPStan + reglas Laravel) nivel 5 sobre `app/`, `config/`, `database/`, `routes/`. Primera ejecución: 207 hallazgos, mayoritariamente tipado incompleto de relaciones Eloquent; corregidos con genéricos en 125 relaciones, tipado de atributos calculados y de fechas, y ajustes de lógica (una condición siempre verdadera en tesorería, acceso robusto a la configuración del IESTP). Estado actual: **0 errores**, verificado en cada cambio por CI.
+
+### 2.10 Informe de codificación de las pruebas
 Las pruebas están codificadas y versionadas:
-- `tests/Feature/SecurityTest.php` (14 casos), `ApiTest.php` (3), `AcademicFlowTest.php` (12), `ServicesFlowTest.php` (7), `SmokeTest.php` (13 ejecuciones, 10 roles parametrizados).
+- `tests/Feature/SecurityTest.php` (15 casos), `ApiTest.php` (3), `AcademicFlowTest.php` (12), `ServicesFlowTest.php` (7), `SmokeTest.php` (13 ejecuciones, 10 roles parametrizados).
 - `scripts/security-check.sh`: 30+ verificaciones de caja negra, ejecutable contra cualquier URL autorizada.
 - `mobile/test/widget_test.dart`: 5 casos (credenciales inválidas, navegación, cambio de clave obligatorio, token revocado, normalización de credenciales).
 - Ejecución: `php artisan test` · `scripts/security-check.sh https://<dominio>` · `cd mobile && flutter test`.
@@ -102,7 +121,7 @@ Requiere a la entidad *[pendiente]*:
 | # | Acción | Responsable |
 |---|---|---|
 | 1 | Ejecutar `security-check.sh` contra el dominio de producción y anexar salida (esperado: 0 FAIL, 0 WARN) | Proveedor |
-| 2 | Escaneo con OWASP ZAP (baseline + autenticado) sobre staging y anexar reporte | Proveedor |
+| 2 | OWASP ZAP baseline automatizado en CI ✅; pendiente escaneo **activo y autenticado** sobre staging con datos de prueba | Proveedor |
 | 3 | Verificar TLS en SSL Labs (objetivo: A/A+) | Proveedor |
 | 4 | SPF/DKIM/DMARC y simulación de phishing autorizada | Entidad + Proveedor |
 | 5 | Validación independiente del pentest (recomendado) | Entidad |

@@ -26,7 +26,7 @@ deploy/             Nginx, PHP-FPM, MariaDB, Supervisor, crontab
 scripts/            backup.sh · restore.sh · security-check.sh · vuln-scan.sh
 mobile/             App Flutter
 docs/               Trazabilidad TDR, instalación, informe de seguridad, manuales
-tests/Feature       49 pruebas (flujo académico, servicios, API, seguridad, smoke por rol)
+tests/Feature       50 pruebas (flujo académico, servicios, API, seguridad, smoke por rol)
 ```
 
 ## Desarrollo local
