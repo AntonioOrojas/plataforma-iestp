@@ -37,6 +37,9 @@ storeFile=/ruta/segura/upload-keystore.jks
 ```
 
 ## Publicación en Google Play (pendiente del contratante)
+
+Guía paso a paso (upload key, GitHub Secrets, workflow `Android release (.aab)`, versionado y Play Console): [`docs/PUBLICACION_GOOGLE_PLAY.md`](docs/PUBLICACION_GOOGLE_PLAY.md).
+
 1. Cuenta de desarrollador de Google Play a nombre de la entidad (titularidad institucional, no del proveedor).
 2. Play App Signing activado; subir el `.aab` firmado con la upload key.
 3. Ficha: política de privacidad (URL pública en la plataforma), formulario de *Data safety* (datos: correo, nombre, notas, pagos; cifrado en tránsito; sin compartir con terceros), clasificación de contenido.

@@ -51,10 +51,24 @@ android {
 
     buildTypes {
         release {
+            // Sin key.properties el release se firma con la clave debug (solo pruebas locales con
+            // `flutter run --release`). Un .aab para Google Play NUNCA debe salir así: ver la
+            // verificación fail-closed más abajo.
             signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
         }
+    }
+}
+
+// Fail-closed: un App Bundle release firmado con la clave debug sería rechazado por Play
+// (y filtraría un artefacto no publicable). Si se pide bundleRelease sin key.properties, abortar.
+gradle.taskGraph.whenReady {
+    val wantsReleaseBundle = hasTask("${project.path}:bundleRelease")
+    if (wantsReleaseBundle && !keystorePropertiesFile.exists()) {
+        throw GradleException(
+            "bundleRelease requiere android/key.properties con la upload key (ver mobile/docs/PUBLICACION_GOOGLE_PLAY.md)."
+        )
     }
 }
 
