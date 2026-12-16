@@ -1,0 +1,4 @@
+# crontab -e (root) — Plataforma Virtual IESTP
+* * * * *  sudo -u www-data php /var/www/plataforma-iestp/current/artisan schedule:run >> /dev/null 2>&1
+15 2 * * * /var/www/plataforma-iestp/current/scripts/backup.sh >> /var/log/iestp-backup.log 2>&1
+0 6 * * 1  /var/www/plataforma-iestp/current/scripts/vuln-scan.sh https://plataforma.example.edu.pe soporte@example.pe >> /var/log/iestp-vuln.log 2>&1

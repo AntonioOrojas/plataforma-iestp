@@ -1,0 +1,15 @@
+:root{--brand:#0b5394;--brand-2:#073763}
+body{background:#f4f6f9;font-size:.92rem}
+.sidebar{width:260px;min-height:100vh;background:var(--brand-2);position:fixed;top:0;left:0;overflow-y:auto;z-index:1030;transition:transform .2s}
+.sidebar a{color:#d6e2f0;text-decoration:none;display:block;padding:.42rem 1rem;border-radius:.35rem;margin:1px .5rem}
+.sidebar a:hover,.sidebar a.active{background:rgba(255,255,255,.12);color:#fff}
+.sidebar .menu-header{color:#8fb3d9;text-transform:uppercase;font-size:.7rem;letter-spacing:.08em;padding:.9rem 1.5rem .2rem}
+.sidebar .brand{color:#fff;font-weight:700;padding:1rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.main{margin-left:260px;min-height:100vh}
+@media (max-width:991px){.sidebar{transform:translateX(-100%)}.sidebar.show{transform:none}.main{margin-left:0}}
+.card{border:0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.stat .num{font-size:1.7rem;font-weight:700;color:var(--brand)}
+.table th{white-space:nowrap;font-weight:600;background:#eef2f7}
+.grade-fail{color:#c0392b;font-weight:600}.grade-ok{color:#1e8449;font-weight:600}
+.login-bg{background:linear-gradient(135deg,var(--brand-2),var(--brand));min-height:100vh}
+@media print{.sidebar,.topbar,.no-print{display:none!important}.main{margin:0}}

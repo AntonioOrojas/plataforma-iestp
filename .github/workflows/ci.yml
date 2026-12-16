@@ -1,0 +1,48 @@
+# Integración continua + detección activa de vulnerabilidades (TDR 5.17).
+# Se ejecuta en cada push/PR y semanalmente (nuevos CVE en dependencias ya publicadas).
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 11 * * 1'
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: iestp_test
+          MARIADB_USER: iestp
+          MARIADB_PASSWORD: iestp_dev_pw
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, intl, gd, zip, bcmath
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: composer audit (CVE en dependencias)
+        run: composer audit --locked
+      - run: cp .env.example .env && php artisan key:generate
+      - name: PHPUnit (funcional + seguridad)
+        env: { DB_HOST: 127.0.0.1, DB_DATABASE: iestp_test, DB_USERNAME: iestp, DB_PASSWORD: iestp_dev_pw, APP_ENV: testing }
+        run: php artisan test
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

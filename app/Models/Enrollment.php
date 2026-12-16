@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\Auditable;
+use App\Models\Concerns\BelongsToInstitute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations;
+
+class Enrollment extends Model
+{
+    use BelongsToInstitute, Auditable;
+
+    protected $table = 'enrollments';
+
+    protected $guarded = ['id'];
+
+    protected function casts(): array
+    {
+        return [
+            'enrolled_on' => 'date',
+            'withdrawn_at' => 'datetime',
+        ];
+    }
+
+    public function period(): Relations\BelongsTo
+    {
+        return $this->belongsTo(AcademicPeriod::class, 'academic_period_id');
+    }
+
+    public function student(): Relations\BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function group(): Relations\BelongsTo
+    {
+        return $this->belongsTo(EnrollmentGroup::class, 'enrollment_group_id');
+    }
+
+    public function units(): Relations\HasMany
+    {
+        return $this->hasMany(EnrollmentUnit::class);
+    }
+}
