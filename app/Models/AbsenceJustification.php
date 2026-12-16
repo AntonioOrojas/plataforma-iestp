@@ -24,16 +24,19 @@ class AbsenceJustification extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<Student, $this> */
     public function student(): Relations\BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
+    /** @return Relations\BelongsTo<CourseSection, $this> */
     public function courseSection(): Relations\BelongsTo
     {
         return $this->belongsTo(CourseSection::class);
     }
 
+    /** @return Relations\BelongsTo<User, $this> */
     public function reviewer(): Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');

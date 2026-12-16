@@ -22,6 +22,7 @@ class Company extends Model
         ];
     }
 
+    /** @return Relations\HasMany<JobOffer, $this> */
     public function offers(): Relations\HasMany
     {
         return $this->hasMany(JobOffer::class);

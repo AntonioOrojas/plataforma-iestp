@@ -21,11 +21,13 @@ class AttendanceSession extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<CourseSection, $this> */
     public function courseSection(): Relations\BelongsTo
     {
         return $this->belongsTo(CourseSection::class);
     }
 
+    /** @return Relations\HasMany<Attendance, $this> */
     public function attendances(): Relations\HasMany
     {
         return $this->hasMany(Attendance::class);

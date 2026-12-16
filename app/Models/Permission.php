@@ -11,6 +11,7 @@ class Permission extends Model
 
     protected $guarded = ['id'];
 
+    /** @return Relations\BelongsToMany<Role, $this> */
     public function roles(): Relations\BelongsToMany
     {
         return $this->belongsToMany(Role::class);

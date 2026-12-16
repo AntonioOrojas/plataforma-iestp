@@ -18,11 +18,13 @@ class ComplaintFollowup extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<Complaint, $this> */
     public function complaint(): Relations\BelongsTo
     {
         return $this->belongsTo(Complaint::class);
     }
 
+    /** @return Relations\BelongsTo<User, $this> */
     public function user(): Relations\BelongsTo
     {
         return $this->belongsTo(User::class);

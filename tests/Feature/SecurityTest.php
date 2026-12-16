@@ -63,8 +63,29 @@ class SecurityTest extends TestCase
 
     public function test_security_headers_present(): void
     {
-        $this->get('/login')->assertHeader('X-Frame-Options', 'SAMEORIGIN')->assertHeader('X-Content-Type-Options', 'nosniff')
+        $r = $this->get('/login')->assertHeader('X-Frame-Options', 'SAMEORIGIN')->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Content-Security-Policy');
+        $csp = $r->headers->get('Content-Security-Policy');
+        $this->assertStringNotContainsString('unsafe-inline', $csp);
+        $this->assertStringNotContainsString('unsafe-eval', $csp);
+        // Todas las cookies HttpOnly: no se emite XSRF-TOKEN legible por JavaScript
+        $r->assertCookieMissing('XSRF-TOKEN');
+        foreach ($r->headers->getCookies() as $c) {
+            $this->assertTrue($c->isHttpOnly(), $c->getName().' sin HttpOnly');
+        }
+    }
+
+    public function test_views_have_no_inline_styles_or_scripts(): void
+    {
+        // CSP sin 'unsafe-inline': ninguna vista web (salvo plantillas PDF de dompdf) puede usar style="" ni <script> en línea
+        $files = collect(\Illuminate\Support\Facades\File::allFiles(resource_path('views')))
+            ->filter(fn ($f) => ! str_contains($f->getPathname(), DIRECTORY_SEPARATOR.'pdf'.DIRECTORY_SEPARATOR));
+        foreach ($files as $f) {
+            $c = $f->getContents();
+            $this->assertDoesNotMatchRegularExpression('/\sstyle="/', $c, $f->getRelativePathname());
+            $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\ssrc=)[^>]*>/', $c, $f->getRelativePathname());
+            $this->assertDoesNotMatchRegularExpression('/\son[a-z]+="/', $c, $f->getRelativePathname());
+        }
     }
 
     public function test_role_based_access_denied_for_unauthorized_modules(): void

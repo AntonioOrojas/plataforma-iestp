@@ -26,11 +26,13 @@ class AcademicPeriod extends Model
         ];
     }
 
+    /** @return Relations\HasMany<EnrollmentGroup, $this> */
     public function groups(): Relations\HasMany
     {
         return $this->hasMany(EnrollmentGroup::class);
     }
 
+    /** @return Relations\HasMany<CalendarEvent, $this> */
     public function events(): Relations\HasMany
     {
         return $this->hasMany(CalendarEvent::class);

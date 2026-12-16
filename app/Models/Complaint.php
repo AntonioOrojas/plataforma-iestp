@@ -23,11 +23,13 @@ class Complaint extends Model
         ];
     }
 
+    /** @return Relations\HasMany<ComplaintFollowup, $this> */
     public function followups(): Relations\HasMany
     {
         return $this->hasMany(ComplaintFollowup::class);
     }
 
+    /** @return Relations\BelongsTo<User, $this> */
     public function assignee(): Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');

@@ -22,11 +22,13 @@ class Program extends Model
         ];
     }
 
+    /** @return Relations\HasMany<StudyPlan, $this> */
     public function studyPlans(): Relations\HasMany
     {
         return $this->hasMany(StudyPlan::class);
     }
 
+    /** @return Relations\HasMany<Student, $this> */
     public function students(): Relations\HasMany
     {
         return $this->hasMany(Student::class);

@@ -24,31 +24,37 @@ class VcActivity extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<CourseSection, $this> */
     public function courseSection(): Relations\BelongsTo
     {
         return $this->belongsTo(CourseSection::class);
     }
 
+    /** @return Relations\BelongsTo<VcSection, $this> */
     public function section(): Relations\BelongsTo
     {
         return $this->belongsTo(VcSection::class, 'vc_section_id');
     }
 
+    /** @return Relations\HasMany<VcQuestion, $this> */
     public function questions(): Relations\HasMany
     {
         return $this->hasMany(VcQuestion::class);
     }
 
+    /** @return Relations\HasMany<VcSubmission, $this> */
     public function submissions(): Relations\HasMany
     {
         return $this->hasMany(VcSubmission::class);
     }
 
+    /** @return Relations\HasMany<VcForumPost, $this> */
     public function posts(): Relations\HasMany
     {
         return $this->hasMany(VcForumPost::class);
     }
 
+    /** @return Relations\BelongsTo<EvaluationIndicator, $this> */
     public function indicator(): Relations\BelongsTo
     {
         return $this->belongsTo(EvaluationIndicator::class, 'evaluation_indicator_id');

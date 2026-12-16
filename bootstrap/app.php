@@ -19,7 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1'));
-        $middleware->web(append: [ResolveTenant::class, EnsureAccountUsable::class, TrackActivity::class]);
+        $middleware->web(append: [ResolveTenant::class, EnsureAccountUsable::class, TrackActivity::class],
+            replace: [\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class => \App\Http\Middleware\PreventRequestForgery::class]);
         $middleware->api(append: [ResolveTenant::class, EnsureAccountUsable::class]);
         // El tenant debe resolverse después de autenticar y ANTES del route-model binding.
         $middleware->prependToPriorityList(\Illuminate\Routing\Middleware\SubstituteBindings::class, ResolveTenant::class);

@@ -22,16 +22,19 @@ class StudyPlan extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<Program, $this> */
     public function program(): Relations\BelongsTo
     {
         return $this->belongsTo(Program::class);
     }
 
+    /** @return Relations\HasMany<StudyModule, $this> */
     public function modules(): Relations\HasMany
     {
         return $this->hasMany(StudyModule::class);
     }
 
+    /** @return Relations\HasMany<DidacticUnit, $this> */
     public function units(): Relations\HasMany
     {
         return $this->hasMany(DidacticUnit::class);

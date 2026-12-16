@@ -4,7 +4,7 @@
 <div class="row g-3"><div class="col-lg-7">
 @forelse($offers as $o)<div class="card mb-2"><div class="card-body"><div class="d-flex justify-content-between"><div><b>{{ $o->title }}</b> · {{ $o->company->name }}</div><span class="badge text-bg-light">{{ $o->modality }} · {{ $o->contract_type }}</span></div>
 <div class="small text-muted">{{ $o->location }} @if($o->salary)· S/ {{ number_format($o->salary,2) }}@endif @if($o->closes_on)· cierra {{ $o->closes_on->format('d/m/Y') }}@endif · {{ $o->vacancies }} vacante(s)</div>
-<p class="small mt-2 mb-1" style="white-space:pre-line">{{ $o->description }}</p>@if($o->requirements)<p class="small mb-1"><b>Requisitos:</b> {{ $o->requirements }}</p>@endif
+<p class="pre-line small mt-2 mb-1">{{ $o->description }}</p>@if($o->requirements)<p class="small mb-1"><b>Requisitos:</b> {{ $o->requirements }}</p>@endif
 @if($applied->contains('job_offer_id', $o->id))<span class="badge text-bg-success">Ya postulaste</span>@else
 <form method="post" action="{{ route('jobs.apply', $o) }}" class="d-flex gap-2">@csrf<input name="cover_letter" class="form-control form-control-sm" placeholder="Mensaje breve (opcional)"><button class="btn btn-sm btn-primary">Postular</button></form>@endif</div></div>
 @empty<div class="alert alert-light">No hay ofertas vigentes para su programa.</div>@endforelse

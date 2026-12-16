@@ -22,16 +22,19 @@ class Admission extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<AcademicPeriod, $this> */
     public function period(): Relations\BelongsTo
     {
         return $this->belongsTo(AcademicPeriod::class, 'academic_period_id');
     }
 
+    /** @return Relations\BelongsTo<Program, $this> */
     public function program(): Relations\BelongsTo
     {
         return $this->belongsTo(Program::class);
     }
 
+    /** @return Relations\BelongsTo<Student, $this> */
     public function student(): Relations\BelongsTo
     {
         return $this->belongsTo(Student::class);

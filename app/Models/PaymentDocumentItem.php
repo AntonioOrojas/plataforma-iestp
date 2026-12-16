@@ -11,16 +11,19 @@ class PaymentDocumentItem extends Model
 
     protected $guarded = ['id'];
 
+    /** @return Relations\BelongsTo<PaymentDocument, $this> */
     public function document(): Relations\BelongsTo
     {
         return $this->belongsTo(PaymentDocument::class, 'payment_document_id');
     }
 
+    /** @return Relations\BelongsTo<PaymentConcept, $this> */
     public function concept(): Relations\BelongsTo
     {
         return $this->belongsTo(PaymentConcept::class, 'payment_concept_id');
     }
 
+    /** @return Relations\BelongsTo<Debt, $this> */
     public function debt(): Relations\BelongsTo
     {
         return $this->belongsTo(Debt::class);

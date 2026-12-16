@@ -1,4 +1,4 @@
-<div class="border rounded p-2 mb-2 {{ $node->visible ? '' : 'bg-light' }}" style="margin-left: {{ $depth * 18 }}px">
+<div class="border rounded p-2 mb-2 {{ $node->visible ? '' : 'bg-light' }}" data-indent="{{ $depth }}">
   <div class="d-flex align-items-center gap-2">
     <i class="bi bi-{{ ['carpeta'=>'folder2','sesion'=>'journal-text','tema'=>'bookmark'][$node->type] }}"></i>
     <span class="fw-semibold">{{ $node->title }}</span><span class="badge text-bg-light">{{ $node->type }}</span>

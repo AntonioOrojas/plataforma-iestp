@@ -2,7 +2,7 @@
 <form method="post" action="{{ route('treasury.issue') }}">@csrf
 @isset($s)<input type="hidden" name="student_id" value="{{ $s->id }}">@else
 <div class="row g-2 mb-2"><div class="col-md-8"><input name="payer_name" class="form-control form-control-sm" placeholder="Nombre del pagador (público externo)"></div><div class="col-md-4"><input name="payer_document" class="form-control form-control-sm" placeholder="DNI/RUC"></div></div>@endisset
-<table class="table table-sm align-middle"><thead><tr><th></th><th>Concepto</th><th style="width:110px">Monto S/</th><th style="width:70px">Cant.</th></tr></thead><tbody>
+<table class="table table-sm align-middle"><thead><tr><th></th><th>Concepto</th><th class="w-110px">Monto S/</th><th class="w-70px">Cant.</th></tr></thead><tbody>
 @php($i = 0)
 @foreach(($debts ?? collect())->whereIn('status',['pendiente','parcial']) as $d)<tr><td><input type="checkbox" class="form-check-input" name="items[{{ $i }}][selected]" value="1"></td>
 <td>{{ $d->description }} <span class="small text-muted">vence {{ $d->due_on?->format('d/m') }}</span><input type="hidden" name="items[{{ $i }}][debt_id]" value="{{ $d->id }}"><input type="hidden" name="items[{{ $i }}][payment_concept_id]" value="{{ $d->payment_concept_id }}"><input type="hidden" name="items[{{ $i }}][description]" value="{{ $d->description }}"></td>

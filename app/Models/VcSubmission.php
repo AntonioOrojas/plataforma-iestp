@@ -24,11 +24,13 @@ class VcSubmission extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<VcActivity, $this> */
     public function activity(): Relations\BelongsTo
     {
         return $this->belongsTo(VcActivity::class, 'vc_activity_id');
     }
 
+    /** @return Relations\BelongsTo<Student, $this> */
     public function student(): Relations\BelongsTo
     {
         return $this->belongsTo(Student::class);

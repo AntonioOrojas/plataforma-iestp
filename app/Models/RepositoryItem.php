@@ -15,11 +15,13 @@ class RepositoryItem extends Model
 
     protected $guarded = ['id'];
 
+    /** @return Relations\BelongsTo<Program, $this> */
     public function program(): Relations\BelongsTo
     {
         return $this->belongsTo(Program::class);
     }
 
+    /** @return Relations\HasMany<RepositoryAccess, $this> */
     public function accesses(): Relations\HasMany
     {
         return $this->hasMany(RepositoryAccess::class);

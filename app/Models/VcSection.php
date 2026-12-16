@@ -21,26 +21,31 @@ class VcSection extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<CourseSection, $this> */
     public function courseSection(): Relations\BelongsTo
     {
         return $this->belongsTo(CourseSection::class);
     }
 
+    /** @return Relations\BelongsTo<VcSection, $this> */
     public function parent(): Relations\BelongsTo
     {
         return $this->belongsTo(VcSection::class, 'parent_id');
     }
 
+    /** @return Relations\HasMany<VcSection, $this> */
     public function children(): Relations\HasMany
     {
         return $this->hasMany(VcSection::class, 'parent_id');
     }
 
+    /** @return Relations\HasMany<VcResource, $this> */
     public function resources(): Relations\HasMany
     {
         return $this->hasMany(VcResource::class);
     }
 
+    /** @return Relations\HasMany<VcActivity, $this> */
     public function activities(): Relations\HasMany
     {
         return $this->hasMany(VcActivity::class);

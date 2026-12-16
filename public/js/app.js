@@ -14,3 +14,6 @@ document.addEventListener('change', function (e) {
   if (e.target.matches('[data-autosubmit]')) e.target.form.submit();
   if (e.target.matches('[data-check-all]')) document.querySelectorAll(e.target.dataset.checkAll).forEach(c => c.checked = e.target.checked);
 });
+// Anchos y sangrías dinámicos vía CSSOM (permitido por CSP, a diferencia de atributos style inline)
+document.querySelectorAll('[data-width]').forEach(el => { el.style.width = Math.max(0, Math.min(100, parseFloat(el.dataset.width) || 0)) + '%'; });
+document.querySelectorAll('[data-indent]').forEach(el => { el.style.marginLeft = (parseInt(el.dataset.indent, 10) || 0) * 18 + 'px'; });

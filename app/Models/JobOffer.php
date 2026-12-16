@@ -22,16 +22,19 @@ class JobOffer extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<Company, $this> */
     public function company(): Relations\BelongsTo
     {
         return $this->belongsTo(Company::class);
     }
 
+    /** @return Relations\BelongsTo<Program, $this> */
     public function program(): Relations\BelongsTo
     {
         return $this->belongsTo(Program::class);
     }
 
+    /** @return Relations\HasMany<JobApplication, $this> */
     public function applications(): Relations\HasMany
     {
         return $this->hasMany(JobApplication::class);

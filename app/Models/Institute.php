@@ -22,11 +22,13 @@ class Institute extends Model
         ];
     }
 
+    /** @return Relations\HasMany<Program, $this> */
     public function programs(): Relations\HasMany
     {
         return $this->hasMany(Program::class);
     }
 
+    /** @return Relations\HasMany<User, $this> */
     public function users(): Relations\HasMany
     {
         return $this->hasMany(User::class);

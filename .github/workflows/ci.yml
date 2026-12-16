@@ -47,7 +47,7 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --prefer-dist --no-progress
       - name: Larastan / PHPStan nivel 5
-        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
   # Escaneo dinámico OWASP ZAP (baseline: pasivo + spider) contra la app levantada con APP_DEBUG=false.
   zap-baseline:

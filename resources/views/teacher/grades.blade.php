@@ -5,8 +5,8 @@
 @if($section->grades_closed)<div class="alert alert-secondary mb-0">Notas cerradas.</div>@else
 <form method="post" action="{{ route('teacher.indicators', $section) }}">@csrf<div class="row g-2">
 @php($inds = $section->indicators->count() ? $section->indicators : collect([null,null,null]))
-@foreach($inds as $i => $ind)<div class="col-md-4 d-flex gap-1"><input type="hidden" name="indicators[{{ $i }}][id]" value="{{ $ind?->id }}"><input name="indicators[{{ $i }}][name]" value="{{ $ind?->name ?? 'Indicador '.($i+1) }}" class="form-control form-control-sm"><input type="number" step="0.01" name="indicators[{{ $i }}][weight]" value="{{ $ind?->weight ?? round(100/3,2) }}" class="form-control form-control-sm" style="max-width:90px" title="Peso %"></div>@endforeach
-<div class="col-md-4 d-flex gap-1"><input name="indicators[{{ $inds->count() }}][name]" placeholder="Agregar indicador (opcional)" class="form-control form-control-sm"><input type="number" step="0.01" name="indicators[{{ $inds->count() }}][weight]" class="form-control form-control-sm" style="max-width:90px" placeholder="%"></div>
+@foreach($inds as $i => $ind)<div class="col-md-4 d-flex gap-1"><input type="hidden" name="indicators[{{ $i }}][id]" value="{{ $ind?->id }}"><input name="indicators[{{ $i }}][name]" value="{{ $ind?->name ?? 'Indicador '.($i+1) }}" class="form-control form-control-sm"><input type="number" step="0.01" name="indicators[{{ $i }}][weight]" value="{{ $ind?->weight ?? round(100/3,2) }}" class="form-control form-control-sm mw-90" title="Peso %"></div>@endforeach
+<div class="col-md-4 d-flex gap-1"><input name="indicators[{{ $inds->count() }}][name]" placeholder="Agregar indicador (opcional)" class="form-control form-control-sm"><input type="number" step="0.01" name="indicators[{{ $inds->count() }}][weight]" class="form-control form-control-sm mw-90" placeholder="%"></div>
 </div><div class="form-text">La suma de pesos debe ser 100%. Para eliminar un indicador, borre su nombre.</div><button class="btn btn-sm btn-outline-primary mt-2">Guardar indicadores</button></form>@endif
 </div></div>
 @if($section->indicators->count())

@@ -22,16 +22,19 @@ class Debt extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<Student, $this> */
     public function student(): Relations\BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
+    /** @return Relations\BelongsTo<PaymentConcept, $this> */
     public function concept(): Relations\BelongsTo
     {
         return $this->belongsTo(PaymentConcept::class, 'payment_concept_id');
     }
 
+    /** @return Relations\BelongsTo<PaymentSchedule, $this> */
     public function schedule(): Relations\BelongsTo
     {
         return $this->belongsTo(PaymentSchedule::class, 'payment_schedule_id');

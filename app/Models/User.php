@@ -37,21 +37,25 @@ class User extends Authenticatable
         ];
     }
 
+    /** @return Relations\BelongsTo<Institute, $this> */
     public function institute(): Relations\BelongsTo
     {
         return $this->belongsTo(Institute::class);
     }
 
+    /** @return Relations\BelongsToMany<Role, $this> */
     public function roles(): Relations\BelongsToMany
     {
         return $this->belongsToMany(Role::class);
     }
 
+    /** @return Relations\HasOne<Student, $this> */
     public function student(): Relations\HasOne
     {
         return $this->hasOne(Student::class);
     }
 
+    /** @return Relations\HasOne<Teacher, $this> */
     public function teacher(): Relations\HasOne
     {
         return $this->hasOne(Teacher::class);

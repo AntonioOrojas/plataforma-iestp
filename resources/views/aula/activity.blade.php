@@ -3,7 +3,7 @@
 @section('content')
 <a href="{{ route('aula.course', $a->courseSection) }}" class="small">&larr; {{ $a->courseSection->unit->name }}</a>
 <div class="card my-2"><div class="card-body"><div class="small text-muted mb-1">@if($a->opens_at)Abre {{ $a->opens_at->format('d/m/Y H:i') }} · @endif @if($a->closes_at)Cierra {{ $a->closes_at->format('d/m/Y H:i') }} · @endif Puntaje máx. {{ (float)$a->max_score }} · Intentos {{ $a->max_attempts }}</div>
-<div style="white-space:pre-line">{{ $a->instructions }}</div></div></div>
+<div class="pre-line">{{ $a->instructions }}</div></div></div>
 
 @if(in_array($a->type, ['examen','cuestionario']) && $role==='teacher')
 <div class="card mb-3"><div class="card-header bg-white fw-semibold">Preguntas ({{ $a->questions->count() }} · {{ $a->questions->sum('points') }} pts)</div><ul class="list-group list-group-flush">
@@ -21,8 +21,8 @@
 @if($a->type==='foro')
 <div class="card mb-3"><div class="card-body">
 @if($role!=='monitor')<form method="post" action="{{ route('aula.post', $a) }}" class="mb-3">@csrf<textarea name="body" class="form-control" rows="2" required placeholder="Escribe tu aporte..."></textarea><button class="btn btn-sm btn-primary mt-1">Publicar</button></form>@endif
-@foreach($a->posts as $p)<div class="border-start border-3 ps-2 mb-3"><div class="small"><b>{{ $p->user->name }}</b> <span class="text-muted">{{ $p->created_at->diffForHumans() }}</span></div><div style="white-space:pre-line">{{ $p->body }}</div>
-@foreach($p->replies as $r)<div class="ms-4 mt-1 border-start ps-2"><div class="small"><b>{{ $r->user->name }}</b> <span class="text-muted">{{ $r->created_at->diffForHumans() }}</span></div><div style="white-space:pre-line">{{ $r->body }}</div></div>@endforeach
+@foreach($a->posts as $p)<div class="border-start border-3 ps-2 mb-3"><div class="small"><b>{{ $p->user->name }}</b> <span class="text-muted">{{ $p->created_at->diffForHumans() }}</span></div><div class="pre-line">{{ $p->body }}</div>
+@foreach($p->replies as $r)<div class="ms-4 mt-1 border-start ps-2"><div class="small"><b>{{ $r->user->name }}</b> <span class="text-muted">{{ $r->created_at->diffForHumans() }}</span></div><div class="pre-line">{{ $r->body }}</div></div>@endforeach
 @if($role!=='monitor')<form method="post" action="{{ route('aula.post', $a) }}" class="ms-4 mt-1 d-flex gap-1">@csrf<input type="hidden" name="parent_id" value="{{ $p->id }}"><input name="body" class="form-control form-control-sm" placeholder="Responder" required><button class="btn btn-sm btn-outline-primary">Responder</button></form>@endif</div>@endforeach
 </div></div>
 @elseif($role==='student')
@@ -43,7 +43,7 @@
 @foreach($subs as $s)<tr><td>{{ $s->student->full_name }}</td><td>{{ $s->attempt }}</td><td class="small">{{ $s->submitted_at?->format('d/m H:i') }}</td>
 <td class="small">{{ \Illuminate\Support\Str::limit($s->body, 120) }} @if($s->answers)<details><summary>respuestas</summary>@foreach($a->questions as $q)<div>{{ $loop->iteration }}: {{ $s->answers[$q->id] ?? '—' }}</div>@endforeach</details>@endif
 @if($s->path)<a href="{{ route('aula.submission.download', $s) }}"><i class="bi bi-paperclip"></i> {{ $s->original_name }}</a>@endif</td>
-<td>@if($role==='teacher')<form method="post" action="{{ route('aula.grade', $s) }}" class="d-flex gap-1">@csrf<input type="number" step="0.01" name="score" value="{{ $s->score }}" class="form-control form-control-sm" style="width:80px"><input name="feedback" value="{{ $s->feedback }}" class="form-control form-control-sm" placeholder="Retroalimentación"><button class="btn btn-sm btn-outline-primary">OK</button></form>@else{{ $s->score }}@endif</td></tr>@endforeach
+<td>@if($role==='teacher')<form method="post" action="{{ route('aula.grade', $s) }}" class="d-flex gap-1">@csrf<input type="number" step="0.01" name="score" value="{{ $s->score }}" class="form-control form-control-sm w-80px"><input name="feedback" value="{{ $s->feedback }}" class="form-control form-control-sm" placeholder="Retroalimentación"><button class="btn btn-sm btn-outline-primary">OK</button></form>@else{{ $s->score }}@endif</td></tr>@endforeach
 @foreach($pendingStudents as $eu)<tr class="text-muted"><td>{{ $eu->enrollment->student->full_name }}</td><td colspan="4">sin entrega</td></tr>@endforeach
 </tbody></table></div></div>
 @endif

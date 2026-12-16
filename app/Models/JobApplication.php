@@ -15,11 +15,13 @@ class JobApplication extends Model
 
     protected $guarded = ['id'];
 
+    /** @return Relations\BelongsTo<JobOffer, $this> */
     public function offer(): Relations\BelongsTo
     {
         return $this->belongsTo(JobOffer::class, 'job_offer_id');
     }
 
+    /** @return Relations\BelongsTo<Student, $this> */
     public function student(): Relations\BelongsTo
     {
         return $this->belongsTo(Student::class);

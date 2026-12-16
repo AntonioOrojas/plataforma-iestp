@@ -22,11 +22,13 @@ class Teacher extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<User, $this> */
     public function user(): Relations\BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return Relations\HasMany<CourseSection, $this> */
     public function courseSections(): Relations\HasMany
     {
         return $this->hasMany(CourseSection::class);

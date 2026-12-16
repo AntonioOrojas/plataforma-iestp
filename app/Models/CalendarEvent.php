@@ -22,6 +22,7 @@ class CalendarEvent extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<AcademicPeriod, $this> */
     public function period(): Relations\BelongsTo
     {
         return $this->belongsTo(AcademicPeriod::class, 'academic_period_id');

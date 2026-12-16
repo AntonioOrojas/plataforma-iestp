@@ -22,6 +22,7 @@ class AuditLog extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<User, $this> */
     public function user(): Relations\BelongsTo
     {
         return $this->belongsTo(User::class);

@@ -23,21 +23,25 @@ class EnrollmentUnit extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<Enrollment, $this> */
     public function enrollment(): Relations\BelongsTo
     {
         return $this->belongsTo(Enrollment::class);
     }
 
+    /** @return Relations\BelongsTo<CourseSection, $this> */
     public function courseSection(): Relations\BelongsTo
     {
         return $this->belongsTo(CourseSection::class);
     }
 
+    /** @return Relations\HasMany<Grade, $this> */
     public function grades(): Relations\HasMany
     {
         return $this->hasMany(Grade::class);
     }
 
+    /** @return Relations\HasMany<Attendance, $this> */
     public function attendances(): Relations\HasMany
     {
         return $this->hasMany(Attendance::class);

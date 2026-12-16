@@ -23,16 +23,19 @@ class SupportTicket extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<User, $this> */
     public function user(): Relations\BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return Relations\BelongsTo<User, $this> */
     public function assignee(): Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
     }
 
+    /** @return Relations\HasMany<SupportTicketMessage, $this> */
     public function messages(): Relations\HasMany
     {
         return $this->hasMany(SupportTicketMessage::class);

@@ -15,11 +15,13 @@ class Grade extends Model
 
     protected $guarded = ['id'];
 
+    /** @return Relations\BelongsTo<EnrollmentUnit, $this> */
     public function enrollmentUnit(): Relations\BelongsTo
     {
         return $this->belongsTo(EnrollmentUnit::class);
     }
 
+    /** @return Relations\BelongsTo<EvaluationIndicator, $this> */
     public function indicator(): Relations\BelongsTo
     {
         return $this->belongsTo(EvaluationIndicator::class, 'evaluation_indicator_id');

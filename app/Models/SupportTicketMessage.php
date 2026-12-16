@@ -11,11 +11,13 @@ class SupportTicketMessage extends Model
 
     protected $guarded = ['id'];
 
+    /** @return Relations\BelongsTo<SupportTicket, $this> */
     public function ticket(): Relations\BelongsTo
     {
         return $this->belongsTo(SupportTicket::class, 'support_ticket_id');
     }
 
+    /** @return Relations\BelongsTo<User, $this> */
     public function user(): Relations\BelongsTo
     {
         return $this->belongsTo(User::class);

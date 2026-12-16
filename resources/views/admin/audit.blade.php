@@ -16,7 +16,7 @@
 @else
 <thead><tr><th>Fecha</th><th>Usuario</th><th>Evento</th><th>Canal</th><th>IP</th><th>Duración sesión</th><th>Navegador</th></tr></thead><tbody>
 @foreach($rows as $r)<tr @class(['table-danger'=>$r->event==='failed'])><td class="text-nowrap">{{ $r->created_at->format('d/m/Y H:i:s') }}</td><td>{{ $r->email }}</td><td>{{ $r->event }}</td><td>{{ $r->channel }}</td><td>{{ $r->ip }}</td>
-<td>@if($r->logged_in_at){{ $r->logged_in_at->diffForHumans($r->logged_out_at ?? $r->last_activity_at, true) }}@endif</td><td class="text-truncate" style="max-width:220px">{{ $r->user_agent }}</td></tr>@endforeach
+<td>@if($r->logged_in_at){{ $r->logged_in_at->diffForHumans($r->logged_out_at ?? $r->last_activity_at, true) }}@endif</td><td class="mw-220 text-truncate">{{ $r->user_agent }}</td></tr>@endforeach
 @endif
 </tbody></table></div></div>{{ $rows->links() }}
 @endsection

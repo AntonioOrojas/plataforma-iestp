@@ -15,11 +15,13 @@ class Attendance extends Model
 
     protected $guarded = ['id'];
 
+    /** @return Relations\BelongsTo<AttendanceSession, $this> */
     public function session(): Relations\BelongsTo
     {
         return $this->belongsTo(AttendanceSession::class, 'attendance_session_id');
     }
 
+    /** @return Relations\BelongsTo<EnrollmentUnit, $this> */
     public function enrollmentUnit(): Relations\BelongsTo
     {
         return $this->belongsTo(EnrollmentUnit::class);

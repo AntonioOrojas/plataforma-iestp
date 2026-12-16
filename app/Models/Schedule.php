@@ -15,6 +15,7 @@ class Schedule extends Model
 
     protected $guarded = ['id'];
 
+    /** @return Relations\BelongsTo<CourseSection, $this> */
     public function courseSection(): Relations\BelongsTo
     {
         return $this->belongsTo(CourseSection::class);

@@ -22,31 +22,37 @@ class Student extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<User, $this> */
     public function user(): Relations\BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return Relations\BelongsTo<Program, $this> */
     public function program(): Relations\BelongsTo
     {
         return $this->belongsTo(Program::class);
     }
 
+    /** @return Relations\BelongsTo<StudyPlan, $this> */
     public function studyPlan(): Relations\BelongsTo
     {
         return $this->belongsTo(StudyPlan::class);
     }
 
+    /** @return Relations\HasMany<Enrollment, $this> */
     public function enrollments(): Relations\HasMany
     {
         return $this->hasMany(Enrollment::class);
     }
 
+    /** @return Relations\HasMany<Debt, $this> */
     public function debts(): Relations\HasMany
     {
         return $this->hasMany(Debt::class);
     }
 
+    /** @return Relations\HasOne<StudentCv, $this> */
     public function cv(): Relations\HasOne
     {
         return $this->hasOne(StudentCv::class);

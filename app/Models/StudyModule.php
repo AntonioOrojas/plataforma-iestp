@@ -15,11 +15,13 @@ class StudyModule extends Model
 
     protected $guarded = ['id'];
 
+    /** @return Relations\BelongsTo<StudyPlan, $this> */
     public function studyPlan(): Relations\BelongsTo
     {
         return $this->belongsTo(StudyPlan::class);
     }
 
+    /** @return Relations\HasMany<DidacticUnit, $this> */
     public function units(): Relations\HasMany
     {
         return $this->hasMany(DidacticUnit::class);

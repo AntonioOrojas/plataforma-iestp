@@ -23,16 +23,19 @@ class PaymentDocument extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<Student, $this> */
     public function student(): Relations\BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
+    /** @return Relations\HasMany<PaymentDocumentItem, $this> */
     public function items(): Relations\HasMany
     {
         return $this->hasMany(PaymentDocumentItem::class);
     }
 
+    /** @return Relations\BelongsTo<User, $this> */
     public function issuer(): Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'issued_by');

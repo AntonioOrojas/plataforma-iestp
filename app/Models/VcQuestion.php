@@ -21,6 +21,7 @@ class VcQuestion extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<VcActivity, $this> */
     public function activity(): Relations\BelongsTo
     {
         return $this->belongsTo(VcActivity::class, 'vc_activity_id');

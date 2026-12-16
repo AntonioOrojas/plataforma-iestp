@@ -15,6 +15,7 @@ class StudentCv extends Model
 
     protected $guarded = ['id'];
 
+    /** @return Relations\BelongsTo<Student, $this> */
     public function student(): Relations\BelongsTo
     {
         return $this->belongsTo(Student::class);

@@ -15,6 +15,7 @@ class VcResource extends Model
 
     protected $guarded = ['id'];
 
+    /** @return Relations\BelongsTo<VcSection, $this> */
     public function section(): Relations\BelongsTo
     {
         return $this->belongsTo(VcSection::class, 'vc_section_id');

@@ -23,21 +23,25 @@ class Enrollment extends Model
         ];
     }
 
+    /** @return Relations\BelongsTo<AcademicPeriod, $this> */
     public function period(): Relations\BelongsTo
     {
         return $this->belongsTo(AcademicPeriod::class, 'academic_period_id');
     }
 
+    /** @return Relations\BelongsTo<Student, $this> */
     public function student(): Relations\BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
+    /** @return Relations\BelongsTo<EnrollmentGroup, $this> */
     public function group(): Relations\BelongsTo
     {
         return $this->belongsTo(EnrollmentGroup::class, 'enrollment_group_id');
     }
 
+    /** @return Relations\HasMany<EnrollmentUnit, $this> */
     public function units(): Relations\HasMany
     {
         return $this->hasMany(EnrollmentUnit::class);
