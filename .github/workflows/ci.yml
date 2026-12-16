@@ -36,6 +36,70 @@ jobs:
         env: { DB_HOST: 127.0.0.1, DB_DATABASE: iestp_test, DB_USERNAME: iestp, DB_PASSWORD: iestp_dev_pw, APP_ENV: testing }
         run: php artisan test
 
+  static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, intl, gd, zip, bcmath
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Larastan / PHPStan nivel 5
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github
+
+  # Escaneo dinámico OWASP ZAP (baseline: pasivo + spider) contra la app levantada con APP_DEBUG=false.
+  zap-baseline:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: iestp
+          MARIADB_USER: iestp
+          MARIADB_PASSWORD: iestp_dev_pw
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    env: { APP_ENV: staging, APP_DEBUG: 'false', DB_HOST: 127.0.0.1, DB_DATABASE: iestp, DB_USERNAME: iestp, DB_PASSWORD: iestp_dev_pw }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, intl, gd, zip, bcmath
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress --no-dev
+      - name: Preparar aplicación
+        run: |
+          cp .env.example .env && php artisan key:generate
+          php artisan migrate --force && php artisan db:seed --force
+          php -d expose_php=Off artisan serve --host=0.0.0.0 --port=8000 > /tmp/serve.log 2>&1 &
+          sleep 5 && curl -fsS -o /dev/null http://127.0.0.1:8000/login
+      - name: Verificación de configuración (scripts/security-check.sh)
+        run: scripts/security-check.sh http://127.0.0.1:8000
+      - name: OWASP ZAP baseline
+        run: |
+          mkdir -p zap && chmod 777 zap
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://127.0.0.1:8000/login -m 3 -j \
+            -r zap-report.html -J zap-report.json -w zap-report.md || echo "ZAP exit=$?" | tee zap/exit.txt
+      - name: Resultado ZAP
+        run: |
+          cat zap/zap-report.md >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json, sys
+          r = json.load(open('zap/zap-report.json'))
+          alerts = [a for s in r['site'] for a in s['alerts']]
+          high = [a for a in alerts if int(a['riskcode']) >= 2]
+          for a in alerts: print(f"[{a['riskdesc']}] {a['alert']} ({a['count']})")
+          sys.exit(1 if high else 0)   # falla con riesgo Medio o Alto
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: zap-report, path: zap/, retention-days: 90 }
+
   mobile:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: mobile } }
