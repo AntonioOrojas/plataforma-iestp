@@ -1,0 +1,143 @@
+# Compila el Android App Bundle (.aab) firmado con la upload key para Google Play (TDR 5.3).
+#
+# El keystore y sus contraseñas NUNCA se versionan: se leen de GitHub Secrets, se materializan
+# en $RUNNER_TEMP durante el job y se borran al final (también si el job falla).
+# Guía completa: mobile/docs/PUBLICACION_GOOGLE_PLAY.md
+name: Android release (.aab)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: 'versionCode (entero, mayor que el último subido a Play). Vacío = número de ejecución del workflow.'
+        required: false
+        type: string
+      build_name:
+        description: 'versionName (p. ej. 1.0.0). Vacío = el de mobile/pubspec.yaml.'
+        required: false
+        type: string
+  push:
+    tags: ['mobile-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-aab:
+    runs-on: ubuntu-latest
+    # Entorno protegible desde Settings > Environments (revisores obligatorios, ramas permitidas).
+    environment: google-play
+    timeout-minutes: 45
+    defaults: { run: { working-directory: mobile } }
+    env:
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar configuración (fail-closed)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          missing=()
+          [ -n "$KS_B64" ]   || missing+=(ANDROID_KEYSTORE_BASE64)
+          [ -n "$KS_PASS" ]  || missing+=(ANDROID_KEYSTORE_PASSWORD)
+          [ -n "$KEY_PASS" ] || missing+=(ANDROID_KEY_PASSWORD)
+          [ -n "$KEY_ALIAS" ] || missing+=(ANDROID_KEY_ALIAS)
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Faltan secrets: ${missing[*]}"; exit 1
+          fi
+          case "$API_BASE_URL" in
+            https://*) ;;
+            *) echo "::error::La variable API_BASE_URL debe existir y empezar por https:// (TDR 5.1.6)"; exit 1 ;;
+          esac
+          if [ -n "$BUILD_NUMBER" ] && ! [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,9}$ ]]; then
+            echo "::error::build_number debe ser un entero positivo"; exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+      - name: Materializar keystore y key.properties (solo en el runner)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          umask 077
+          KS_PATH="$RUNNER_TEMP/upload-keystore.jks"
+          printf '%s' "$KS_B64" | base64 --decode > "$KS_PATH"
+          {
+            echo "storePassword=$KS_PASS"
+            echo "keyPassword=$KEY_PASS"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=$KS_PATH"
+          } > android/key.properties
+          # Falla aquí (y no en Gradle) si el keystore, la contraseña o el alias no cuadran.
+          keytool -list -keystore "$KS_PATH" -storepass "$KS_PASS" -alias "$KEY_ALIAS" > /dev/null
+
+      - name: flutter build appbundle --release
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number || github.run_number }}
+          BUILD_NAME: ${{ inputs.build_name }}
+        run: |
+          args=(--release
+                --dart-define=API_BASE_URL="$API_BASE_URL"
+                --build-number="$BUILD_NUMBER"
+                --obfuscate --split-debug-info=build/symbols)
+          [ -n "$BUILD_NAME" ] && args+=(--build-name="$BUILD_NAME")
+          flutter build appbundle "${args[@]}"
+
+      - name: Verificar firma del .aab (no debe ser la clave debug)
+        run: |
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          CERT=$(keytool -printcert -jarfile "$AAB")
+          if echo "$CERT" | grep -q 'CN=Android Debug'; then
+            echo "::error::El .aab está firmado con la clave debug"; exit 1
+          fi
+          echo "Certificado de la upload key (comparar con Play Console > Integridad de la app):"
+          echo "$CERT" | grep -E 'Owner|SHA256' || true
+          sha256sum "$AAB"
+
+      - name: Publicar .aab como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iestp-movil-aab-${{ inputs.build_number || github.run_number }}
+          path: mobile/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      # Necesarios para desofuscar stack traces en Play Console (Android vitals). No van dentro del .aab.
+      - name: Publicar símbolos Dart y mapping R8
+        uses: actions/upload-artifact@v4
+        with:
+          name: iestp-movil-symbols-${{ inputs.build_number || github.run_number }}
+          path: |
+            mobile/build/symbols
+            mobile/build/app/outputs/mapping/release/mapping.txt
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Borrar material de firma
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks" android/key.properties

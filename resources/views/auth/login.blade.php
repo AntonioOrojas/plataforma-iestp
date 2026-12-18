@@ -1,7 +1,6 @@
 @extends('layouts.guest')
 @section('title', 'Iniciar sesión')
 @section('content')
-@isset($institute)<p class="text-center fw-semibold mb-1">{{ $institute->name }}</p>@endisset
 <h2 class="h5 mb-3">Iniciar sesión</h2>
 <form method="post" action="{{ route('login') }}" autocomplete="on">@csrf
   <div class="mb-3"><label class="form-label" for="email">Correo institucional</label>

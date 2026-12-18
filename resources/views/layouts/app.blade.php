@@ -2,20 +2,23 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@yield('title', 'Inicio') · {{ config('app.name') }}</title>
+<title>@yield('title', 'Inicio') · {{ $currentInstitute?->name ?? config('branding.platform_name') }}</title>
 <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
 <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+@include('partials.brand-vars', ['brandInstitute' => $currentInstitute])
 </head>
 <body>
 <nav class="sidebar">
-  <div class="brand"><i class="bi bi-mortarboard-fill"></i> Plataforma IESTP
-    <div class="small fw-normal text-white-50">{{ $currentInstitute?->name }}</div></div>
+  <div class="brand d-flex align-items-center gap-2">
+    @if($currentInstitute?->logoUrl())<img src="{{ $currentInstitute->logoUrl() }}" alt="" class="brand-logo">@else<i class="bi bi-mortarboard-fill fs-4"></i>@endif
+    <div class="lh-sm"><div>{{ $currentInstitute?->name ?? config('branding.platform_name') }}</div>
+      <div class="small fw-normal text-white-50">{{ $currentInstitute ? config('branding.platform_name') : config('branding.vendor_name') }}</div></div></div>
   @foreach($menu as $item)
     @if(isset($item['header']))<div class="menu-header">{{ $item['header'] }}</div>
     @else<a href="{{ $item['url'] }}" @class(['active' => $item['active']])><i class="bi bi-{{ $item['icon'] }} me-2"></i>{{ $item['label'] }}</a>@endif
   @endforeach
-  <div class="py-4"></div>
+  <div class="sidebar-footer">@include('partials.vendor-credit', ['light' => true])</div>
 </nav>
 <div class="main">
   <header class="topbar bg-white border-bottom px-3 py-2 d-flex align-items-center gap-2 sticky-top">

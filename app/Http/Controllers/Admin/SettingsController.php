@@ -33,7 +33,8 @@ class SettingsController extends Controller
             'max_absence_percent' => 'required|integer|min:1|max:100',
         ]);
         $settings = collect($data)->only(array_keys(Institute::DEFAULT_SETTINGS))->all();
-        $inst->update([...collect($data)->only(['name', 'modular_code', 'address', 'website', 'email', 'phone'])->all(), 'settings' => $settings]);
+        // Conserva claves que no gestiona esta pantalla (p. ej. 'brand', definida por el superadmin).
+        $inst->update([...collect($data)->only(['name', 'modular_code', 'address', 'website', 'email', 'phone'])->all(), 'settings' => [...($inst->settings ?? []), ...$settings]]);
 
         return back()->with('ok', 'Configuración guardada.');
     }

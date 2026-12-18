@@ -53,6 +53,9 @@ Route::middleware('auth')->group(function () {
     Route::get('configuracion', [Admin\SettingsController::class, 'edit'])->name('settings.edit');
     Route::put('configuracion', [Admin\SettingsController::class, 'update'])->name('settings.update');
     Route::get('auditoria', [Admin\AuditController::class, 'index'])->name('audit.index');
+    // Instituciones (solo superadmin): alta personalizada, marca propia y administrador inicial.
+    Route::resource('instituciones', Admin\InstituteController::class)->except('show')->names('institutes')->parameters(['instituciones' => 'institute']);
+    Route::post('instituciones/{institute}/estado', [Admin\InstituteController::class, 'toggle'])->name('institutes.toggle');
 
     // Admisión
     Route::get('admision/reportes', [C\AdmissionController::class, 'report'])->name('admissions.report');

@@ -19,24 +19,7 @@ class Registry
         $semesters = array_combine(range(1, 6), array_map($roman, range(1, 6)));
 
         return [
-            'institutes' => [
-                'model' => Models\Institute::class, 'perm' => 'admin.instituciones', 'title' => 'Instituciones (IESTP)', 'singular' => 'IESTP',
-                'columns' => ['code' => 'Código', 'name' => 'Nombre', 'modular_code' => 'Cód. modular', 'province' => 'Provincia', 'active' => 'Activo'],
-                'search' => ['code', 'name'],
-                'fields' => [
-                    'code' => ['Código corto', 'text', 'required|max:20|alpha_dash', ['unique_global' => true]],
-                    'name' => ['Nombre', 'text', 'required|max:255'],
-                    'modular_code' => ['Código modular', 'text', 'nullable|max:20'],
-                    'ruc' => ['RUC', 'text', 'nullable|digits:11'],
-                    'province' => ['Provincia', 'text', 'nullable|max:100'],
-                    'district' => ['Distrito', 'text', 'nullable|max:100'],
-                    'address' => ['Dirección', 'text', 'nullable|max:255'],
-                    'website' => ['Página web', 'url', 'nullable|url|max:255'],
-                    'email' => ['Correo', 'email', 'nullable|email|max:255'],
-                    'phone' => ['Teléfono', 'text', 'nullable|max:30'],
-                    'active' => ['Activo', 'checkbox', 'boolean'],
-                ],
-            ],
+            // Instituciones: módulo propio (Admin\InstituteController) con marca y administrador inicial.
             'programs' => [
                 'model' => Models\Program::class, 'perm' => 'academico.plan', 'title' => 'Programas de estudio', 'singular' => 'programa',
                 'columns' => ['code' => 'Código', 'name' => 'Programa', 'level' => 'Nivel', 'semesters' => 'Periodos', 'active' => 'Activo'],

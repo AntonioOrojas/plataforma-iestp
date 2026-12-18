@@ -26,7 +26,7 @@ deploy/             Nginx, PHP-FPM, MariaDB, Supervisor, crontab
 scripts/            backup.sh · restore.sh · security-check.sh · vuln-scan.sh
 mobile/             App Flutter
 docs/               Trazabilidad TDR, instalación, informe de seguridad, manuales
-tests/Feature       49 pruebas (flujo académico, servicios, API, seguridad, smoke por rol)
+tests/Feature       55 pruebas (flujo académico, servicios, API, seguridad, smoke por rol)
 ```
 
 ## Desarrollo local
@@ -34,13 +34,18 @@ tests/Feature       49 pruebas (flujo académico, servicios, API, seguridad, smo
 composer install
 cp .env.example .env   # cambiar APP_ENV=local, APP_DEBUG=true, credenciales BD
 php artisan key:generate
-php artisan migrate --seed     # en local/testing carga además datos demo (IESTP Rioja)
+php artisan migrate --seed     # SEED_DEMO=true carga las 8 IESTP del TDR + demo (IESTP Rioja)
 php artisan serve
 php artisan test               # requiere BD iestp_test (ver phpunit.xml)
 ```
 Usuarios demo (solo fuera de producción, contraseña `Cambiar.2026`): `superadmin@plataforma-iestp.pe`, `admin@rioja.edu.pe`, `secretaria@rioja.edu.pe`, `docente1@rioja.edu.pe`, `estudiante1@rioja.edu.pe`, `tesoreria@rioja.edu.pe`, `supervisor.pp147@dre-sanmartin.gob.pe`.
 
-En **producción** el seeder crea solo roles, los 8 IESTP y las cuentas iniciales (administrador maestro por IESTP, supervisor PP 147, superadmin) con contraseñas aleatorias que se muestran una única vez y deben cambiarse en el primer acceso.
+Con `SEED_DEMO=false` (valor de `.env.example` y por defecto en producción) la plataforma arranca **vacía**: solo roles y el superadmin (`PLATFORM_SUPERADMIN_EMAIL`). En producción su contraseña es aleatoria, se muestra una única vez y debe cambiarse en el primer acceso.
+
+## Instituciones y marca
+- **Administración → Instituciones** (solo superadmin): alta de cada institución por separado con código, datos, logo (PNG/JPG/WebP ≤ 1 MB, sin SVG), colores principal/secundario, mensaje de bienvenida y su **administrador maestro inicial** (contraseña temporal de un solo uso). Se puede editar, desactivar o eliminar (solo si aún no tiene información; si la tiene, se desactiva).
+- Cada institución tiene su acceso propio `/acceso/{codigo}` y el panel toma su logo y colores.
+- La marca de la plataforma (nombre, proveedor Intermovil Tec, logo y colores por defecto) se configura en `config/branding.php` / variables `BRAND_*`. Logo del proveedor: `public/img/intermoviltec/logo.png` (y `logo-claro.png` para fondos oscuros).
 
 ## Documentación
 - [Matriz de trazabilidad TDR](docs/matriz-trazabilidad.md)
