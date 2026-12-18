@@ -26,7 +26,8 @@ class ResolveTenant
 
         if ($user->isCrossTenant()) {
             $id = (int) ($request->hasSession() ? $request->session()->get('tenant_id') : $request->header('X-Institute'));
-            $id = $id ?: $user->institute_id ?: Institute::query()->orderBy('id')->value('id');
+            // Si la institución elegida fue eliminada, se vuelve a la primera disponible.
+            $id = ($id && Institute::whereKey($id)->exists() ? $id : null) ?: $user->institute_id ?: Institute::query()->orderBy('id')->value('id');
             $this->tenant->set($id ? (int) $id : null);
         } else {
             $this->tenant->set($user->institute_id);

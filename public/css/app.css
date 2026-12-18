@@ -13,3 +13,23 @@ body{background:#f4f6f9;font-size:.92rem}
 .grade-fail{color:#c0392b;font-weight:600}.grade-ok{color:#1e8449;font-weight:600}
 .login-bg{background:linear-gradient(135deg,var(--brand-2),var(--brand));min-height:100vh}
 @media print{.sidebar,.topbar,.no-print{display:none!important}.main{margin:0}}
+/* Marca por institución (variables inyectadas por partials/brand-vars) */
+.btn-primary{--bs-btn-bg:var(--brand);--bs-btn-border-color:var(--brand);--bs-btn-hover-bg:var(--brand-2);--bs-btn-hover-border-color:var(--brand-2);--bs-btn-active-bg:var(--brand-2);--bs-btn-active-border-color:var(--brand-2);--bs-btn-disabled-bg:var(--brand);--bs-btn-disabled-border-color:var(--brand)}
+.btn-outline-primary{--bs-btn-color:var(--brand);--bs-btn-border-color:var(--brand);--bs-btn-hover-bg:var(--brand);--bs-btn-hover-border-color:var(--brand);--bs-btn-active-bg:var(--brand-2)}
+a{color:var(--brand)}
+.sidebar a{color:#d6e2f0}
+.sidebar .brand-logo{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:.4rem;padding:2px}
+.sidebar-footer{padding:1.25rem 1rem 1.5rem;margin-top:1rem;border-top:1px solid rgba(255,255,255,.1)}
+.vendor-credit{display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;text-decoration:none;opacity:.8}
+.vendor-credit:hover{opacity:1}
+.sidebar .vendor-credit{color:#d6e2f0!important;padding:0;margin:0;background:none!important}
+.login-logo{max-height:96px;max-width:220px;object-fit:contain;background:#fff;border-radius:.6rem;padding:.4rem}
+/* Gestión de instituciones */
+.inst-card{overflow:hidden}
+.inst-band{height:96px;display:flex;align-items:center;justify-content:center}
+.inst-logo{max-height:72px;max-width:70%;object-fit:contain;background:#fff;border-radius:.5rem;padding:.3rem}
+.inst-initials{color:#fff;font-weight:700;font-size:1.6rem;letter-spacing:.05em}
+.brand-preview{background:linear-gradient(135deg,var(--s),var(--p));color:#fff;border-radius:.6rem;padding:1.25rem;text-align:center}
+.brand-preview-logo img{max-height:56px;max-width:160px;object-fit:contain;background:#fff;border-radius:.4rem;padding:.2rem}
+.brand-preview-card{background:#fff;border-radius:.4rem;margin-top:.75rem;padding:.75rem}
+.brand-preview-btn{display:block;background:var(--p);color:#fff;border-radius:.3rem;padding:.35rem;font-size:.85rem}

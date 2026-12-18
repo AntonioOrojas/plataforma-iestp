@@ -21,6 +21,10 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $u = $request->user();
+        // Plataforma recién instalada: el superadmin empieza registrando instituciones.
+        if ($u->isSuperAdmin() && ! \App\Models\Institute::query()->exists()) {
+            return redirect()->route('institutes.index');
+        }
         if ($u->student && $u->hasPermission('estudiante.portal') && ! $u->hasPermission('matricula.gestionar')) {
             return redirect()->route('portal.index');
         }

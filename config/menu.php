@@ -49,5 +49,5 @@ return [
     ['Roles y permisos', 'roles.index', 'admin.roles', 'key'],
     ['Configuración IESTP', 'settings.edit', 'admin.institucion', 'gear'],
     ['Auditoría', 'audit.index', 'admin.auditoria', 'eye'],
-    ['Instituciones', 'crud.index:institutes', 'admin.instituciones', 'bank'],
+    ['Instituciones', 'institutes.index', 'admin.instituciones', 'bank'],
 ];

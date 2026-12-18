@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * TDR 5.4, 5.5, 5.8: 8 IESTP de la región San Martín, usuario administrador maestro por IESTP,
- * usuario supervisor PP 147 y superadmin del proveedor. Las contraseñas iniciales se generan
+ * TDR 5.4, 5.5, 5.8: 8 IESTP de la región San Martín, usuario administrador maestro por IESTP
+ * y usuario supervisor PP 147 (el superadmin lo crea PlatformSeeder). Opcional: SEED_DEMO=true. Las contraseñas iniciales se generan
  * aleatoriamente y se muestran UNA vez en consola (deben cambiarse en el primer ingreso).
  */
 class InstituteSeeder extends Seeder
@@ -35,7 +35,6 @@ class InstituteSeeder extends Seeder
             $credentials[] = $this->user($inst->id, 'Administrador maestro '.$name, 'admin@'.Str::lower($code).'.edu.pe', 'admin');
         }
         $credentials[] = $this->user(null, 'Supervisor PP 147', 'supervisor.pp147@dre-sanmartin.gob.pe', 'supervisor-pp147');
-        $credentials[] = $this->user(null, 'Super administrador (proveedor)', 'superadmin@plataforma-iestp.pe', 'superadmin');
 
         if ($this->command && array_filter($credentials)) {
             $this->command->warn('Credenciales iniciales (se muestran una sola vez):');
